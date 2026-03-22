@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tea Sense — Sales Intelligence Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img id="sidebarLogo" src="" alt="Tea Sense" class="brand-logo">
+    <div class="brand-text">
+      <span class="brand-name">Tea Sense</span>
+      <span class="brand-sub">Sales Intelligence</span>
+    </div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#" class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span><span class="nav-label">Overview</span></a></li>
+    <li><a href="#" class="nav-item" data-page="upload"><span class="nav-icon">📤</span><span class="nav-label">Upload Data</span></a></li>
+    <li><a href="#" class="nav-item" data-page="schemes"><span class="nav-icon">🏷️</span><span class="nav-label">Schemes & Pricing</span></a></li>
+    <li><a href="#" class="nav-item" data-page="sku-map"><span class="nav-icon">🔗</span><span class="nav-label">SKU Mapping</span></a></li>
+    <li><a href="#" class="nav-item" data-page="sales"><span class="nav-icon">🛒</span><span class="nav-label">Sales Dashboard</span></a></li>
+    <li><a href="#" class="nav-item" data-page="verify"><span class="nav-icon">✅</span><span class="nav-label">Sales Verification</span></a></li>
+    <li><a href="#" class="nav-item" data-page="billing"><span class="nav-icon">🧾</span><span class="nav-label">SS → Dist Billing</span></a></li>
+    <li><a href="#" class="nav-item" data-page="stock"><span class="nav-icon">📦</span><span class="nav-label">Stock Audit</span></a></li>
+    <li><a href="#" class="nav-item" data-page="payments"><span class="nav-icon">💰</span><span class="nav-label">Payments</span></a></li>
+    <li><a href="#" class="nav-item" data-page="backup"><span class="nav-icon">💾</span><span class="nav-label">Backup & Export</span></a></li>
+  </ul>
+  <div class="sidebar-footer">
+    <div class="user-pill"><span class="user-dot"></span><span>Admin</span></div>
+  </div>
+</nav>
+
+<main class="main-content" id="mainContent">
+  <header class="topbar">
+    <button class="menu-toggle" id="menuToggle">☰</button>
+    <div class="topbar-title" id="pageTitle">Overview Dashboard</div>
+    <div class="topbar-right">
+      <span class="date-chip" id="todayDate"></span>
+      <button class="btn-primary small" onclick="showPage('upload')">+ Upload Data</button>
+    </div>
+  </header>
+
+  <!-- ===== OVERVIEW ===== -->
+  <section class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h1>Good Morning, <span class="accent">Admin</span> ☕</h1>
+      <p class="page-sub">Tea Sense — Sales Intelligence at a glance</p>
+    </div>
+    <div class="kpi-strip">
+      <div class="kpi-card"><div class="kpi-icon" style="background:#fff3e0">📦</div><div class="kpi-body"><div class="kpi-label">Today's Sales (Kgs)</div><div class="kpi-value" id="kpi-kgs">—</div><div class="kpi-trend" id="kpi-kgs-trend">No data yet</div></div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:#fce4ec">💰</div><div class="kpi-body"><div class="kpi-label">Today's Revenue</div><div class="kpi-value" id="kpi-revenue">—</div><div class="kpi-trend" id="kpi-rev-trend">No data yet</div></div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:#e8f5e9">🧾</div><div class="kpi-body"><div class="kpi-label">Distributor Outstanding</div><div class="kpi-value" id="kpi-outstanding">—</div><div class="kpi-trend">Across all distributors</div></div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:#f3e5f5">⚠️</div><div class="kpi-body"><div class="kpi-label">Overdue (60d+)</div><div class="kpi-value danger" id="kpi-overdue">—</div><div class="kpi-trend" id="kpi-ov-trend">No data yet</div></div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header"><h3>Monthly Sales Trend (Kgs)</h3>
+          <select class="chart-filter" id="trendFilter" onchange="renderDashboard()"><option value="">All India</option></select>
+        </div>
+        <canvas id="salesTrendChart" height="200"></canvas>
+        <div class="no-data-overlay" id="trendNoData"><div class="no-data-icon">📈</div><p>Upload daily sale reports to see trends</p><button class="btn-outline" onclick="showPage('upload')">Upload Now</button></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>SKU Mix (Top 8)</h3></div>
+        <canvas id="skuPieChart" height="220"></canvas>
+        <div class="no-data-overlay" id="skuNoData"><div class="no-data-icon">🥧</div><p>No SKU data yet</p></div>
+      </div>
+    </div>
+    <div class="bottom-row">
+      <div class="table-card">
+        <div class="card-header-row"><h3>Top Performing SOs This Month</h3></div>
+        <div class="empty-state" id="soEmptyState"><p>Upload sales data to populate</p></div>
+        <table class="data-table hidden" id="soTable"><thead><tr><th>SO Name</th><th>ASM</th><th>State</th><th>Kgs</th><th>Amount</th><th>% Share</th></tr></thead><tbody id="soTableBody"></tbody></table>
+      </div>
+      <div class="table-card small-card">
+        <div class="card-header-row"><h3>Distributor Dues Alert</h3></div>
+        <div class="empty-state" id="dueEmptyState"><p>No payment data yet</p></div>
+        <div id="dueList" class="due-list hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== UPLOAD ===== -->
+  <section class="page" id="page-upload">
+    <div class="page-header"><h1>Upload <span class="accent">Data</span></h1><p class="page-sub">Drag & drop or browse — Excel (.xlsx), CSV, or PDF accepted</p></div>
+    <div class="upload-grid">
+      <div class="upload-card">
+        <div class="upload-card-icon">📋</div><h3>Daily Sale Report</h3><p>SO-wise daily offline sales (SKU, Kgs, Amount, Retailer)</p>
+        <div class="drop-zone" id="dz1" ondragover="dragOver(event,'dz1')" ondragleave="dragLeave('dz1')" ondrop="dropFile(event,'dz1','daily_sale')">
+          <div class="dz-inner"><div class="dz-icon">☁️</div><p>Drag & drop or <label class="file-link" for="file1">browse</label></p>
+          <input type="file" id="file1" accept=".xlsx,.csv,.pdf" onchange="handleFile(this,'dz1','daily_sale')"><span class="dz-hint">Excel, CSV or PDF</span></div>
+        </div>
+        <div class="upload-history" id="hist1"><small>No uploads yet</small></div>
+      </div>
+      <div class="upload-card">
+        <div class="upload-card-icon">🚚</div><h3>Distributor → Retailer Billing</h3><p>Bills raised by Distributors to Retailers</p>
+        <div class="drop-zone" id="dz2" ondragover="dragOver(event,'dz2')" ondragleave="dragLeave('dz2')" ondrop="dropFile(event,'dz2','dist_retail')">
+          <div class="dz-inner"><div class="dz-icon">☁️</div><p>Drag & drop or <label class="file-link" for="file2">browse</label></p>
+          <input type="file" id="file2" accept=".xlsx,.csv,.pdf" onchange="handleFile(this,'dz2','dist_retail')"><span class="dz-hint">Excel, CSV or PDF</span></div>
+        </div>
+        <div class="upload-history" id="hist2"><small>No uploads yet</small></div>
+      </div>
+      <div class="upload-card">
+        <div class="upload-card-icon">🏭</div><h3>Super Stockist → Distributor Billing</h3><p>Bills raised by Super Stockist to Distributors</p>
+        <div class="drop-zone" id="dz3" ondragover="dragOver(event,'dz3')" ondragleave="dragLeave('dz3')" ondrop="dropFile(event,'dz3','ss_dist')">
+          <div class="dz-inner"><div class="dz-icon">☁️</div><p>Drag & drop or <label class="file-link" for="file3">browse</label></p>
+          <input type="file" id="file3" accept=".xlsx,.csv,.pdf" onchange="handleFile(this,'dz3','ss_dist')"><span class="dz-hint">Excel, CSV or PDF</span></div>
+        </div>
+        <div class="upload-history" id="hist3"><small>No uploads yet</small></div>
+      </div>
+      <div class="upload-card">
+        <div class="upload-card-icon">📦</div><h3>Distributor / SS Stock Report</h3><p>Periodic stock count — select type & date before uploading</p>
+        <div class="stock-date-row">
+          <select class="date-input" id="stockTypeSelect" style="width:100%;margin-bottom:6px">
+            <option value="dist">Distributor Stock</option>
+            <option value="ss">Super Stockist Stock</option>
+          </select>
+          <label style="font-size:12px;color:var(--text-muted)">Stock Date:</label>
+          <input type="date" id="stockDate1" class="date-input">
+          <input type="text" id="stockEntity1" class="date-input" placeholder="Distributor / SS Name" style="width:100%;margin-top:6px">
+        </div>
+        <div class="drop-zone" id="dz4" ondragover="dragOver(event,'dz4')" ondragleave="dragLeave('dz4')" ondrop="dropFile(event,'dz4','stock')">
+          <div class="dz-inner"><div class="dz-icon">☁️</div><p>Drag & drop or <label class="file-link" for="file4">browse</label></p>
+          <input type="file" id="file4" accept=".xlsx,.csv,.pdf" onchange="handleFile(this,'dz4','stock')"><span class="dz-hint">Excel or CSV</span></div>
+        </div>
+        <div class="upload-history" id="hist4"><small>No uploads yet</small></div>
+      </div>
+    </div>
+    <div class="info-banner"><span>💡</span><span>After uploading, map your column headers once — the system remembers them for future uploads of the same format. SKU names are auto-matched using your SKU Mapping table.</span></div>
+    <div class="mapper-panel hidden" id="mapperPanel">
+      <h3>🗂 Map Your Columns — <span id="mapperFileName"></span></h3>
+      <p class="mapper-sub">Match your file's column headers to system fields (required fields marked *)</p>
+      <div class="mapper-grid" id="mapperGrid"></div>
+      <div class="mapper-actions">
+        <button class="btn-outline" onclick="closeMapper()">Cancel</button>
+        <button class="btn-primary" onclick="saveMapping()">Save & Import ✓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SCHEMES & PRICING ===== -->
+  <section class="page" id="page-schemes">
+    <div class="page-header"><h1>Schemes <span class="accent">&amp; Pricing</span></h1><p class="page-sub">Region-wise pricing, schemes and rate cards — add a new sheet at the start of each month</p></div>
+
+    <div class="scheme-toolbar">
+      <button class="btn-primary" onclick="showSchemeModal()">+ Add New Scheme Sheet</button>
+      <select class="filter-select" id="schemeRegionFilter" onchange="renderSchemesTable()"><option value="">All Regions</option></select>
+      <select class="filter-select" id="schemeMonthFilter" onchange="renderSchemesTable()"><option value="">All Months</option></select>
+      <span class="scheme-active-badge" id="schemeActiveBadge"></span>
+    </div>
+
+    <!-- Import from Excel -->
+    <div class="scheme-import-box">
+      <div class="scheme-import-icon">📂</div>
+      <div>
+        <strong>Import from Costing Sheet (Excel)</strong>
+        <p>Upload your monthly Costing &amp; Scheme Excel directly — the system will read each region sheet automatically</p>
+      </div>
+      <label class="btn-primary" for="schemeImportFile" style="cursor:pointer">Import Excel</label>
+      <input type="file" id="schemeImportFile" accept=".xlsx" onchange="importSchemeExcel(this)" style="display:none">
+    </div>
+
+    <div class="empty-state" id="schemesEmpty"><div class="empty-icon">🏷️</div><p>No scheme sheets yet</p><p class="empty-sub">Add a scheme sheet manually or import your costing Excel</p></div>
+
+    <div class="hidden" id="schemesContent">
+      <!-- Region Tabs -->
+      <div class="region-tabs" id="regionTabs"></div>
+      <!-- Scheme Table -->
+      <div class="table-card full" style="margin-top:12px">
+        <div class="card-header-row">
+          <h3 id="schemeTableTitle">Scheme Details</h3>
+          <div style="display:flex;gap:8px">
+            <select class="filter-select" id="schemeVersionSelect" onchange="renderSchemeDetail()"><option>Latest</option></select>
+            <button class="btn-outline small" onclick="exportTable('schemeDetailTable')">Export ↓</button>
+          </div>
+        </div>
+        <div class="hierarchy-table-wrap">
+          <table class="data-table" id="schemeDetailTable">
+            <thead><tr><th>S.No</th><th>Product</th><th>Grammage</th><th>Carton Pack</th><th>SS Price</th><th>DB Price</th><th>Retailer Price</th><th>MRP</th><th>Add'l Margin</th><th>Consumer Scheme</th><th>Scheme Qty</th><th>Scheme %</th><th>Valid From</th></tr></thead>
+            <tbody id="schemeDetailBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SKU MAPPING ===== -->
+  <section class="page" id="page-sku-map">
+    <div class="page-header"><h1>SKU <span class="accent">Mapping</span></h1><p class="page-sub">Map alternate names from different sources to your master SKU — uploaded data will auto-resolve</p></div>
+
+    <div class="sku-map-toolbar">
+      <button class="btn-primary" onclick="showSKUMapModal()">+ Add SKU Alias</button>
+      <input type="text" class="search-input" placeholder="Search SKU or alias..." id="skuMapSearch" oninput="filterSKUMap()">
+      <button class="btn-outline" onclick="autoDetectAliases()">🔍 Auto-detect from Uploads</button>
+    </div>
+
+    <div class="info-banner" style="margin-top:12px"><span>ℹ️</span>
+      <span>Add every variation you see on invoices. Example: Master SKU = <strong>ROYALE CTC TEA 250g</strong> → Aliases: "Royale Tea 250", "TEA SENSE Royale CTC 250gm", "RCT250", "Royale 250"</span>
+    </div>
+
+    <div class="table-card full" style="margin-top:16px">
+      <div class="card-header-row">
+        <h3>SKU Master & Alias Table</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn-outline small" onclick="exportSKUMap()">Export ↓</button>
+          <label class="btn-outline small" for="skuImportFile" style="cursor:pointer">Import CSV</label>
+          <input type="file" id="skuImportFile" accept=".csv,.xlsx" onchange="importSKUMap(this)" style="display:none">
+        </div>
+      </div>
+      <div class="empty-state" id="skuMapEmpty"><div class="empty-icon">🔗</div><p>No SKU mappings yet</p><p class="empty-sub">SKUs from your costing sheet will be auto-added as masters when you import a scheme</p></div>
+      <div class="hierarchy-table-wrap hidden" id="skuMapTableWrap">
+        <table class="data-table" id="skuMapTable">
+          <thead><tr><th>Master SKU</th><th>Product Name</th><th>Grammage</th><th>Aliases (all names that map here)</th><th>Regions</th><th>Actions</th></tr></thead>
+          <tbody id="skuMapBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SALES DASHBOARD ===== -->
+  <section class="page" id="page-sales">
+    <div class="page-header"><h1>Sales <span class="accent">Dashboard</span></h1><p class="page-sub">SKU-wise, Kgs-wise, Amount-wise — broken down every way you need</p></div>
+    <div class="filter-bar">
+      <select class="filter-select" id="salesMonth"><option value="">— Month —</option></select>
+      <select class="filter-select" id="salesState"><option value="">All States</option></select>
+      <select class="filter-select" id="salesRSM"><option value="">All RSMs</option></select>
+      <select class="filter-select" id="salesASM"><option value="">All ASMs</option></select>
+      <select class="filter-select" id="salesSO"><option value="">All SOs</option></select>
+      <button class="btn-primary small" onclick="applySalesFilters()">Apply</button>
+      <button class="btn-outline small" onclick="resetSalesFilters()">Reset</button>
+    </div>
+    <div class="section-label">🇮🇳 Pan India Summary</div>
+    <div class="kpi-strip mini">
+      <div class="kpi-card mini"><div class="kpi-label">Total Kgs Sold</div><div class="kpi-value" id="pi-kgs">—</div></div>
+      <div class="kpi-card mini"><div class="kpi-label">Total Amount</div><div class="kpi-value" id="pi-amt">—</div></div>
+      <div class="kpi-card mini"><div class="kpi-label">Active SOs</div><div class="kpi-value" id="pi-sos">—</div></div>
+      <div class="kpi-card mini"><div class="kpi-label">Distributors Served</div><div class="kpi-value" id="pi-dists">—</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card"><div class="chart-header"><h3>Product-wise Sales (Kgs)</h3></div><canvas id="productChart" height="260"></canvas><div class="no-data-overlay" id="productNoData"><p>Upload sales data first</p></div></div>
+      <div class="chart-card"><div class="chart-header"><h3>State-wise Performance</h3></div><canvas id="stateChart" height="260"></canvas><div class="no-data-overlay" id="stateNoData"><p>Upload sales data first</p></div></div>
+    </div>
+    <div class="table-card full">
+      <div class="card-header-row"><h3>Hierarchy: RSM → ASM → SO</h3><button class="btn-outline small" onclick="exportTable('hierarchyTable')">Export ↓</button></div>
+      <div class="empty-state" id="hierarchyEmpty"><p>No data yet</p></div>
+      <div class="hierarchy-table-wrap hidden" id="hierarchyWrap">
+        <table class="data-table" id="hierarchyTable"><thead><tr><th>RSM</th><th>ASM</th><th>SO</th><th>State</th><th>SKUs Sold</th><th>Total Kgs</th><th>Total Amount</th><th>% of Total</th></tr></thead><tbody id="hierarchyBody"></tbody><tfoot id="hierarchyFoot"></tfoot></table>
+      </div>
+    </div>
+    <div class="table-card full">
+      <div class="card-header-row"><h3>SKU-wise Detail</h3>
+        <div class="toggle-group">
+          <button class="toggle-btn active" onclick="toggleSKUView('sku')">By SKU</button>
+          <button class="toggle-btn" onclick="toggleSKUView('product')">By Product</button>
+          <button class="toggle-btn" onclick="toggleSKUView('dist')">By Distributor</button>
+        </div>
+      </div>
+      <div class="empty-state" id="skuTableEmpty"><p>No data yet</p></div>
+      <div class="hierarchy-table-wrap hidden" id="skuTableWrap">
+        <table class="data-table" id="skuDetailTable"><thead id="skuDetailHead"></thead><tbody id="skuDetailBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SALES VERIFICATION ===== -->
+  <section class="page" id="page-verify">
+    <div class="page-header"><h1>Sales <span class="accent">Verification</span></h1><p class="page-sub">Cross-check SO sales against actual distributor stock movements</p></div>
+    <div class="verify-explainer">
+      <div class="explainer-step"><div class="step-num">1</div><div class="step-text"><strong>Opening Stock</strong><br>Dist stock on 1st</div></div>
+      <div class="explainer-arrow">+</div>
+      <div class="explainer-step"><div class="step-num">2</div><div class="step-text"><strong>Purchases</strong><br>SS → Dist billing</div></div>
+      <div class="explainer-arrow">−</div>
+      <div class="explainer-step"><div class="step-num">3</div><div class="step-text"><strong>SO Sales</strong><br>Daily reports</div></div>
+      <div class="explainer-arrow">=</div>
+      <div class="explainer-step"><div class="step-num">4</div><div class="step-text"><strong>Expected Stock</strong><br>Calculated</div></div>
+      <div class="explainer-arrow">vs</div>
+      <div class="explainer-step highlight-step"><div class="step-num">5</div><div class="step-text"><strong>Actual Stock</strong><br>15th stock report</div></div>
+    </div>
+    <div class="filter-bar">
+      <select class="filter-select" id="verifyDist"><option value="">— Select Distributor —</option></select>
+      <select class="filter-select" id="verifyMonth"><option value="">— Select Month —</option></select>
+      <button class="btn-primary small" onclick="runVerification()">Run Verification</button>
+    </div>
+    <div class="verify-results hidden" id="verifyResults">
+      <div class="verify-summary-cards" id="verifySummaryCards"></div>
+      <div class="table-card full">
+        <div class="card-header-row"><h3>SKU-wise Verification Result</h3>
+          <div class="legend-row"><span class="legend-dot green"></span>Match &nbsp;<span class="legend-dot orange"></span>Minor Variance &nbsp;<span class="legend-dot red"></span>Discrepancy</div>
+        </div>
+        <table class="data-table" id="verifyTable"><thead><tr><th>SKU</th><th>Opening (Kgs)</th><th>+ Purchases</th><th>− SO Sales</th><th>Expected</th><th>Actual</th><th>Variance</th><th>Status</th></tr></thead><tbody id="verifyTableBody"></tbody></table>
+      </div>
+    </div>
+    <div class="empty-state" id="verifyEmpty"><div class="empty-icon">🔍</div><p>Select a distributor and month, then run verification</p></div>
+  </section>
+
+  <!-- ===== BILLING ===== -->
+  <section class="page" id="page-billing">
+    <div class="page-header"><h1>Super Stockist <span class="accent">Billing</span></h1><p class="page-sub">All bills from Super Stockist to Distributors</p></div>
+    <div class="filter-bar">
+      <input type="date" class="date-input" id="billingFrom">
+      <input type="date" class="date-input" id="billingTo">
+      <select class="filter-select" id="billingSS"><option value="">All Super Stockists</option></select>
+      <select class="filter-select" id="billingDist"><option value="">All Distributors</option></select>
+      <button class="btn-primary small" onclick="applyBillingFilters()">Apply</button>
+    </div>
+    <div class="kpi-strip mini">
+      <div class="kpi-card mini"><div class="kpi-label">Total Billing Value</div><div class="kpi-value" id="b-value">—</div></div>
+      <div class="kpi-card mini"><div class="kpi-label">Total Kgs Billed</div><div class="kpi-value" id="b-kgs">—</div></div>
+      <div class="kpi-card mini"><div class="kpi-label">No. of Bills</div><div class="kpi-value" id="b-count">—</div></div>
+      <div class="kpi-card mini"><div class="kpi-label">Avg Bill Size</div><div class="kpi-value" id="b-avg">—</div></div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-card wide"><div class="chart-header"><h3>Monthly Billing to Distributors</h3></div><canvas id="billingTrendChart" height="200"></canvas><div class="no-data-overlay" id="billingNoData"><p>Upload SS Billing data first</p></div></div>
+      <div class="chart-card"><div class="chart-header"><h3>Distributor-wise Share</h3></div><canvas id="billingDistPie" height="220"></canvas><div class="no-data-overlay" id="billingPieNoData"><p>No data yet</p></div></div>
+    </div>
+    <div class="table-card full">
+      <div class="card-header-row"><h3>SKU-wise Billing Detail</h3><button class="btn-outline small" onclick="exportTable('billingTable')">Export ↓</button></div>
+      <div class="empty-state" id="billingTableEmpty"><p>No billing data uploaded yet</p></div>
+      <div class="hierarchy-table-wrap hidden" id="billingTableWrap">
+        <table class="data-table" id="billingTable"><thead><tr><th>Bill Date</th><th>Super Stockist</th><th>Distributor</th><th>SKU</th><th>Kgs</th><th>Amount</th><th>Bill No.</th></tr></thead><tbody id="billingTableBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STOCK AUDIT ===== -->
+  <section class="page" id="page-stock">
+    <div class="page-header"><h1>Stock <span class="accent">Audit</span></h1><p class="page-sub">Stock reconciliation for Super Stockist — opening, purchases, billing, closing</p></div>
+    <div class="filter-bar">
+      <select class="filter-select" id="stockSS"><option value="">— Select Super Stockist —</option></select>
+      <input type="date" class="date-input" id="stockFrom">
+      <input type="date" class="date-input" id="stockTo">
+      <button class="btn-primary small" onclick="runStockAudit()">Run Audit</button>
+    </div>
+    <div class="stock-formula-bar">
+      <div class="formula-chip">Opening Stock</div><div class="formula-op">+</div>
+      <div class="formula-chip">Company Billing</div><div class="formula-op">−</div>
+      <div class="formula-chip">Billed to Distributors</div><div class="formula-op">=</div>
+      <div class="formula-chip result">Expected Closing</div><div class="formula-op">vs</div>
+      <div class="formula-chip actual">Actual Closing</div>
+    </div>
+    <div class="empty-state" id="stockAuditEmpty"><div class="empty-icon">📦</div><p>Select a Super Stockist and date range</p></div>
+    <div class="hidden" id="stockAuditResults">
+      <div class="kpi-strip mini" id="stockAuditKPIs"></div>
+      <div class="table-card full">
+        <div class="card-header-row"><h3>SKU-wise Stock Audit</h3>
+          <div style="display:flex;gap:8px">
+            <button class="btn-outline small" onclick="downloadStockExcel()">📥 Download Excel</button>
+            <button class="btn-outline small" onclick="exportTable('stockAuditTable')">Export ↓</button>
+          </div>
+        </div>
+        <table class="data-table" id="stockAuditTable"><thead><tr><th>SKU</th><th>Opening (Kgs)</th><th>+ Received</th><th>− Billed to Dist.</th><th>Expected Closing</th><th>Actual Closing</th><th>Variance</th><th>Status</th></tr></thead><tbody id="stockAuditBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PAYMENTS ===== -->
+  <section class="page" id="page-payments">
+    <div class="page-header"><h1>Payment <span class="accent">Tracking</span></h1><p class="page-sub">Distributor outstanding ledger, aging analysis &amp; payment behaviour</p></div>
+    <div class="payment-top-row">
+      <div class="kpi-strip mini" style="flex:1">
+        <div class="kpi-card mini"><div class="kpi-label">Total Outstanding</div><div class="kpi-value danger" id="pay-total">—</div></div>
+        <div class="kpi-card mini"><div class="kpi-label">0–30 Days</div><div class="kpi-value" id="pay-30">—</div></div>
+        <div class="kpi-card mini"><div class="kpi-label">31–60 Days</div><div class="kpi-value warning" id="pay-60">—</div></div>
+        <div class="kpi-card mini"><div class="kpi-label">60+ Days</div><div class="kpi-value danger" id="pay-60plus">—</div></div>
+      </div>
+      <button class="btn-primary" onclick="showPaymentModal()">+ Add Payment / Entry</button>
+    </div>
+    <div class="aging-bar-wrap hidden" id="agingBarWrap">
+      <div class="aging-bar-label">Outstanding Aging</div>
+      <div class="aging-bar" id="agingBar">
+        <div class="aging-seg green" id="agSeg30"></div>
+        <div class="aging-seg orange" id="agSeg60"></div>
+        <div class="aging-seg red" id="agSeg60p"></div>
+      </div>
+      <div class="aging-legend"><span><span class="leg-dot green"></span>0–30d</span><span><span class="leg-dot orange"></span>31–60d</span><span><span class="leg-dot red"></span>60d+</span></div>
+    </div>
+    <div class="table-card full">
+      <div class="card-header-row"><h3>Distributor Ledger</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="text" class="search-input" placeholder="Search distributor..." id="distSearch" oninput="filterDistTable()">
+          <button class="btn-outline small" onclick="exportTable('paymentTable')">Export ↓</button>
+        </div>
+      </div>
+      <div class="empty-state" id="paymentEmpty"><div class="empty-icon">💳</div><p>No payment records yet</p><button class="btn-primary" onclick="showPaymentModal()" style="margin-top:10px">Add First Entry</button></div>
+      <div class="hierarchy-table-wrap hidden" id="paymentTableWrap">
+        <table class="data-table" id="paymentTable"><thead><tr><th>Distributor</th><th>State</th><th>Opening Balance</th><th>Total Billed</th><th>Total Paid</th><th>Outstanding</th><th>0–30d</th><th>31–60d</th><th>60d+</th><th>Avg Pay Days</th><th>Actions</th></tr></thead><tbody id="paymentTableBody"></tbody></table>
+      </div>
+    </div>
+    <div class="table-card full" id="txHistoryCard" style="display:none">
+      <div class="card-header-row"><h3>Transactions — <span id="txDistName"></span></h3><button class="btn-outline small" onclick="closeTxHistory()">Close ×</button></div>
+      <table class="data-table" id="txTable"><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Reference</th><th>Balance After</th></tr></thead><tbody id="txTableBody"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ===== BACKUP & EXPORT ===== -->
+  <section class="page" id="page-backup">
+    <div class="page-header"><h1>Backup <span class="accent">&amp; Export</span></h1><p class="page-sub">Download all your data — full backup or select specific date ranges</p></div>
+
+    <div class="backup-grid">
+      <div class="backup-card">
+        <div class="backup-icon">💾</div>
+        <h3>Full Database Backup</h3>
+        <p>Export everything — all sales, billing, stocks, payments, schemes and SKU mappings — as a JSON file you can restore later</p>
+        <button class="btn-primary" onclick="backupFullDB()">Download Full Backup (.json)</button>
+        <button class="btn-outline" onclick="restoreDB()" style="margin-top:8px">Restore from Backup</button>
+        <input type="file" id="restoreFile" accept=".json" onchange="doRestore(this)" style="display:none">
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-icon">📊</div>
+        <h3>Export to Excel (Date Range)</h3>
+        <p>Choose data type and date range — download as Excel workbook with multiple sheets</p>
+        <div class="form-row"><label>Data to Export</label>
+          <select class="form-select" id="exportDataType">
+            <option value="all">Everything (all sheets)</option>
+            <option value="daily_sale">Daily Sales Only</option>
+            <option value="ss_dist">SS → Dist Billing Only</option>
+            <option value="dist_stock">Distributor Stock Reports</option>
+            <option value="ss_stock">Super Stockist Stock Reports</option>
+            <option value="payments">Payment Ledger</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-top:10px"><label>From Date</label><input type="date" id="exportFrom" class="form-input"></div>
+        <div class="form-row" style="margin-top:8px"><label>To Date</label><input type="date" id="exportTo" class="form-input"></div>
+        <button class="btn-primary" onclick="exportToExcel()" style="margin-top:14px">Download Excel</button>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-icon">📦</div>
+        <h3>Stock Report Download</h3>
+        <p>Download distributor or super stockist stock data for a selected date range as Excel</p>
+        <div class="form-row"><label>Entity Type</label>
+          <select class="form-select" id="stockExportType">
+            <option value="dist">Distributor Stock</option>
+            <option value="ss">Super Stockist Stock</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-top:8px"><label>Entity Name (leave blank = all)</label><input type="text" id="stockExportEntity" class="form-input" placeholder="e.g. Ravi Distributors"></div>
+        <div class="form-row" style="margin-top:8px"><label>From Date</label><input type="date" id="stockExportFrom" class="form-input"></div>
+        <div class="form-row" style="margin-top:8px"><label>To Date</label><input type="date" id="stockExportTo" class="form-input"></div>
+        <button class="btn-primary" onclick="downloadStockReport()" style="margin-top:14px">📥 Download Stock Excel</button>
+      </div>
+
+      <div class="backup-card">
+        <div class="backup-icon">🗂️</div>
+        <h3>Upload History</h3>
+        <p>All files imported into the system</p>
+        <div id="uploadHistoryList" style="max-height:240px;overflow-y:auto;margin-top:10px">
+          <div class="empty-state"><p>No uploads yet</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== SCHEME MODAL ===== -->
+<div class="modal-overlay hidden" id="schemeModal">
+  <div class="modal" style="width:580px;max-width:96vw">
+    <div class="modal-header"><h3>Add Scheme Sheet</h3><button class="modal-close" onclick="closeSchemeModal()">×</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Region *</label><input type="text" id="schemeRegion" class="form-input" placeholder="e.g. Kashmir, Jammu, Karnataka, Telangana"></div>
+      <div class="form-row"><label>Valid From *</label><input type="date" id="schemeValidFrom" class="form-input"></div>
+      <div class="form-row"><label>Description</label><input type="text" id="schemeDesc" class="form-input" placeholder="e.g. September 2025 Scheme"></div>
+      <div class="info-banner" style="margin:8px 0"><span>💡</span><span>After saving, you can add product rows in the table or import from your costing Excel</span></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeSchemeModal()">Cancel</button><button class="btn-primary" onclick="saveSchemeSheet()">Create Sheet</button></div>
+  </div>
+</div>
+
+<!-- ===== SKU MAP MODAL ===== -->
+<div class="modal-overlay hidden" id="skuMapModal">
+  <div class="modal" style="width:540px;max-width:96vw">
+    <div class="modal-header"><h3 id="skuMapModalTitle">Add SKU Alias</h3><button class="modal-close" onclick="closeSKUMapModal()">×</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Master SKU Name *</label>
+        <input type="text" id="masterSKUInput" class="form-input" placeholder="e.g. ROYALE CTC TEA 250g SM" list="masterSKUList">
+        <datalist id="masterSKUList"></datalist>
+      </div>
+      <div class="form-row"><label>Product Name</label><input type="text" id="skuProductName" class="form-input" placeholder="e.g. Royale CTC Tea"></div>
+      <div class="form-row"><label>Grammage</label><input type="text" id="skuGrammage" class="form-input" placeholder="e.g. 250g"></div>
+      <div class="form-row"><label>Aliases (comma-separated) *</label><textarea id="skuAliases" class="form-input" rows="3" placeholder="Royale Tea 250, TEA SENSE Royale CTC 250gm, RCT250, Royale 250"></textarea></div>
+      <div class="form-row"><label>Regions where this SKU is sold</label><input type="text" id="skuRegions" class="form-input" placeholder="Kashmir, Jammu (leave blank = all regions)"></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closeSKUMapModal()">Cancel</button><button class="btn-primary" onclick="saveSKUMap()">Save Mapping</button></div>
+  </div>
+</div>
+
+<!-- ===== PAYMENT MODAL ===== -->
+<div class="modal-overlay hidden" id="paymentModal">
+  <div class="modal">
+    <div class="modal-header"><h3>Add Ledger Entry</h3><button class="modal-close" onclick="closePaymentModal()">×</button></div>
+    <div class="modal-body">
+      <div class="form-row"><label>Entry Type</label>
+        <select id="entryType" class="form-select"><option value="opening">Opening Balance</option><option value="payment">Payment Received</option></select>
+      </div>
+      <div class="form-row"><label>Distributor *</label>
+        <input type="text" id="entryDist" class="form-input" placeholder="Distributor name" list="distDatalist">
+        <datalist id="distDatalist"></datalist>
+      </div>
+      <div class="form-row"><label>State</label><input type="text" id="entryState" class="form-input" placeholder="State"></div>
+      <div class="form-row"><label>Date *</label><input type="date" id="entryDate" class="form-input"></div>
+      <div class="form-row"><label>Amount (₹) *</label><input type="number" id="entryAmount" class="form-input" placeholder="0.00"></div>
+      <div class="form-row"><label>Reference / Remark</label><input type="text" id="entryRef" class="form-input" placeholder="Cheque No., Bill No. etc."></div>
+    </div>
+    <div class="modal-footer"><button class="btn-outline" onclick="closePaymentModal()">Cancel</button><button class="btn-primary" onclick="savePaymentEntry()">Save Entry</button></div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="logo_b64.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
